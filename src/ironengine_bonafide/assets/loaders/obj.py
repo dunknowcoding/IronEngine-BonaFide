@@ -103,13 +103,12 @@ def load_mtl(path: Path) -> dict[str, _MtlRecord]:
                 current.d = _scalar(parts, current.d)
             elif tag == "tr":
                 current.d = 1.0 - _scalar(parts, 1.0 - current.d)
-            elif tag == "map_kd":
+            elif tag == "map_kd" and len(parts) > 1:
                 # Texture options (-s/-o/-mm/-bm ...) precede the file name;
                 # the last whitespace-separated token is the path.
-                if len(parts) > 1:
-                    ref = parts[-1]
-                    tex = (path.parent / ref).resolve()
-                    current.map_kd = str(tex)
+                ref = parts[-1]
+                tex = (path.parent / ref).resolve()
+                current.map_kd = str(tex)
     return records
 
 
