@@ -1,6 +1,8 @@
 """Probe runtime for required + optional modules. CI / setup helper."""
 import sys
 import importlib.util
+import importlib.metadata
+import platform
 
 
 CORE = ["torch", "numpy", "loguru", "rich", "imageio", "PIL", "pygltflib", "pytest"]
@@ -24,6 +26,25 @@ OPTIONAL = [
 def main() -> int:
     print(f"python  {sys.version.split()[0]}  ({sys.executable})")
     print()
+    print("Platform", platform.platform())
+    for package in ("numpy", "torch", "pytest", "wgpu", "gsplat", "warp-lang"):
+        try:
+            print(package, importlib.metadata.version(package))
+        except importlib.metadata.PackageNotFoundError:
+            print(package, "not installed")
+    runtime_failed = False
+    if importlib.util.find_spec("torch") is not None:
+        try:
+            import torch
+
+            print("PyTorch CUDA build", torch.version.cuda)
+            print("CUDA available", torch.cuda.is_available())
+            for index in range(torch.cuda.device_count()):
+                print("GPU", index, torch.cuda.get_device_name(index),
+                      torch.cuda.get_device_capability(index))
+        except (ImportError, OSError, RuntimeError, AssertionError) as exc:
+            print("PyTorch runtime check failed", exc)
+            runtime_failed = True
     print("CORE")
     missing_core = []
     for m in CORE:
@@ -40,7 +61,7 @@ def main() -> int:
     if missing_core:
         print(f"MISSING CORE: {missing_core}")
         return 1
-    return 0
+    return int(runtime_failed)
 
 
 if __name__ == "__main__":

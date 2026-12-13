@@ -238,3 +238,15 @@ Built on top of NumPy and PyTorch, with optional CUDA kernels (gsplat, nvdiffras
 By **DunknowCoding** · part of the **IronEngine** family.
 
 </div>
+
+### Recording a backend test
+
+Run `python tests/_probe_env.py` in the same environment as the tests.
+Save the Python, package, device and CUDA runtime details with the test
+output. A visible GPU alone does not verify a rendering backend.
+
+1. In the CPU environment run `python -m pytest -q tests/test_backend_selection.py -rs`.
+2. In the CUDA environment repeat that test, then run
+   `python -m pytest -q tests/test_cuda_paths.py -rs`.
+3. Record the commit, driver version, pass/fail totals and skip reasons
+   for each environment. Keep optional native extensions separate.
